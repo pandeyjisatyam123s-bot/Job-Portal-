@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const c = require('../controllers/applicationController');
+const v = require('../validators');
+const validate = require('../middleware/validate');
+const h = require('../utils/asyncHandler');
+const { auth } = require('../middleware/auth');
+router.get('/mine', auth('seeker'), h(c.mine));
+router.get('/job/:jobId', auth('recruiter'), h(c.forJob));
+router.post('/:jobId', auth('seeker'), validate(v.apply), h(c.apply));
+router.patch('/:id', auth('recruiter'), validate(v.status), h(c.setStatus));
+module.exports = router;

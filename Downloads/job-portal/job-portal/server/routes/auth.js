@@ -1,0 +1,15 @@
+const router = require('express').Router();
+const c = require('../controllers/authController');
+const v = require('../validators');
+const validate = require('../middleware/validate');
+const h = require('../utils/asyncHandler');
+const { auth } = require('../middleware/auth');
+const { authLimiter, otpLimiter } = require('../middleware/rateLimit');
+router.post('/register', otpLimiter, validate(v.register), h(c.register));
+router.post('/login', authLimiter, validate(v.login), h(c.login));
+router.post('/verify-email', authLimiter, validate(v.verifyEmail), h(c.verifyEmail));
+router.post('/resend-otp', otpLimiter, validate(v.emailOnly), h(c.resend));
+router.post('/forgot-password', otpLimiter, validate(v.emailOnly), h(c.forgot));
+router.post('/reset-password', authLimiter, validate(v.reset), h(c.reset));
+router.get('/me', auth(), h(c.me));
+module.exports = router;
